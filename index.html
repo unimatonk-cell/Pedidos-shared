@@ -1491,6 +1491,7 @@ const PRODUCT_CATALOG = [
   { id:'chutney_tomate_manzana_verde', name:'Chutney de Tomate y Manzana Verde', sizes:['pequeño','mediano'] },
   { id:'chutney_mango_pasas', name:'Chutney de Mango y Pasas', sizes:['pequeño','mediano'] },
   { id:'caja3_chutney', name:'Caja de 3: Chutney', sizes:[] },
+  { id:'caja3_variada', name:'Caja de 3: Variada', sizes:[] },
   { id:'tomatitos_ajos_confitados', name:'Tomatitos y Ajos Confitados', sizes:['pequeño','mediano'] },
   { id:'queque_clasico', name:'Queque Clásico', sizes:['pequeño','grande'] },
   { id:'queque_nueces', name:'Queque con Nueces', sizes:['pequeño','grande'] },
@@ -1507,8 +1508,9 @@ const PRODUCT_PRICES = {
   pepinillos_agridulces: { unico: 4000 },
   chutney: { pequeno: 3500, pequeño: 3500, mediano: 4500 },
   tomatitos_ajos_confitados: { pequeño: 3500, mediano: 4500 },
-  caja3_encurtidos: { unico: 9500 },
-  caja3_chutney: { unico: 9500 },
+  caja3_encurtidos: { unico: 12000 },
+  caja3_chutney: { unico: 11000 },
+  caja3_variada: { unico: 15000 },
   queque_clasico: { pequeño: 2000, grande: 4000 },
   queque_nueces: { pequeño: 2750, grande: 5500 },
   queque_chocolate: { pequeño: 2750, grande: 5500 },
@@ -1527,6 +1529,7 @@ function getDefaultPrice(product, size){
   if(id === 'tomatitos_ajos_confitados') return PRODUCT_PRICES.tomatitos_ajos_confitados[size] ?? '';
   if(id === 'caja3_encurtidos') return PRODUCT_PRICES.caja3_encurtidos.unico;
   if(id === 'caja3_chutney') return PRODUCT_PRICES.caja3_chutney.unico;
+  if(id === 'caja3_variada') return PRODUCT_PRICES.caja3_variada.unico;
   if(id.startsWith('queque_')) return PRODUCT_PRICES[id]?.[size] ?? '';
   if(id === 'salsa_navidena') return PRODUCT_PRICES.salsa_navidena.unico;
   if(id === 'muhammara') return PRODUCT_PRICES.muhammara.unico;

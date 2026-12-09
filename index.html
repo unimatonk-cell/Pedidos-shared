@@ -976,6 +976,7 @@ h1{
           <button type="button" class="sinpe-dropdown-option" data-sinpe-type="ACH">ACH</button>
           <button type="button" class="sinpe-dropdown-option" data-sinpe-type="GAS">GAS</button>
           <button type="button" class="sinpe-dropdown-option" data-sinpe-type="RCB">RCB</button>
+          <button type="button" class="sinpe-dropdown-option" data-sinpe-type="NCH">NCH</button>
         </div>
       </div>
     </div>
@@ -1342,7 +1343,7 @@ paymentOverlay.addEventListener('click', async (e) => {
   const id = pendingPaymentId;
   if(!id) return;
 
-  // SINPE Móvil requiere escoger primero el subtipo ACH, GAS o RCB.
+  // SINPE Móvil requiere escoger primero el subtipo ACH, GAS, RCB o NCH.
   if(methodBtn && methodBtn.dataset.method === 'sinpe') {
     document.getElementById('sinpeTypeOptions').hidden = false;
     document.getElementById('paymentSub').textContent = 'Selecciona la cuenta de SINPE';

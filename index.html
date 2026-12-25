@@ -1478,6 +1478,9 @@ const PRODUCT_CATALOG = [
   { id:'hummus_pejibaye', name:'Hummus con Pejibaye', sizes:['mediano','grande'] },
   { id:'hummus_chile_morron', name:'Hummus con Chile Morrón', sizes:['mediano','grande'] },
   { id:'hummus_jalapeno_culantro', name:'Hummus con Jalapeño y Culantro', sizes:['mediano','grande'] },
+  { id:'hummus_zaatar', name:'Hummus con Zaatar', sizes:['mediano','grande'] },
+  { id:'hummus_pesto', name:'Hummus con Pesto', sizes:['mediano','grande'] },
+  { id:'hummus_trufa', name:'Hummus con Trufa', sizes:['mediano','grande'] },
   { id:'aderezo_maracuya', name:'Aderezo de Maracuyá', sizes:['mediano','grande'] },
   { id:'aderezo_miso', name:'Aderezo de Miso', sizes:['mediano','grande'] },
   { id:'vinagreta_naranja_mostaza_dijon', name:'Vinagreta de Naranja con Mostaza Dijon', sizes:['mediana','grande'] },
@@ -1502,10 +1505,10 @@ const PRODUCT_CATALOG = [
 ];
 
 const PRODUCT_PRICES = {
-  hummus: { mediano: 4000, grande: 6000 },
+  hummus: { mediano: 4500, grande: 6500 },
   aderezos_vinagretas: { mediano: 2750, mediana: 2750, grande: 4500 },
-  chimichurri: { mediano: 4000, grande: 6000 },
-  cebollitas_agridulces: { unico: 6000 },
+  chimichurri: { mediano: 4500, grande: 6500 },
+  cebollitas_agridulces: { unico: 7000 },
   pepinillos_agridulces: { unico: 4000 },
   chutney: { pequeno: 3500, pequeño: 3500, mediano: 4500 },
   tomatitos_ajos_confitados: { pequeño: 3500, mediano: 4500 },
@@ -1515,8 +1518,8 @@ const PRODUCT_PRICES = {
   queque_clasico: { pequeño: 2000, grande: 4000 },
   queque_nueces: { pequeño: 2750, grande: 5500 },
   queque_chocolate: { pequeño: 2750, grande: 5500 },
-  salsa_navidena: { unico: 6000 },
-  muhammara: { unico: 6000 }
+  salsa_navidena: { unico: 6500 },
+  muhammara: { unico: 7000 }
 };
 function getDefaultPrice(product, size){
   if(!product) return '';

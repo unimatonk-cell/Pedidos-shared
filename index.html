@@ -825,6 +825,46 @@ h1{
   .sort-row{ margin-top: 2px; }
   .tabs{ margin-top: 3px; }
 }
+
+/* ---------- Cierre diario ---------- */
+.close-day-btn{
+  display:block; width:calc(100% - 40px); margin:24px 20px 28px;
+  padding:15px; border:0; border-radius:12px; background:var(--sage);
+  color:#fff; font:800 15px 'Manrope',sans-serif; cursor:pointer;
+  box-shadow:var(--shadow);
+}
+.close-day-btn:active{transform:scale(.99);}
+.closure-page{
+  position:fixed; inset:0; z-index:100; display:none; overflow-y:auto;
+  background:var(--paper); padding:0 0 28px;
+}
+.closure-page.show{display:block;}
+.closure-header{
+  position:sticky; top:0; z-index:2; background:var(--paper);
+  padding:22px 20px 16px; border-bottom:2px solid var(--ink);
+}
+.closure-header h2{margin:0; font-size:23px; font-weight:800;}
+.closure-date{margin-top:4px; color:var(--ink-soft); font-size:13px;}
+.closure-total{
+  margin:18px 20px; padding:18px; border:1.5px solid #C6D8C8;
+  border-radius:12px; background:var(--sage-light); text-align:center;
+}
+.closure-total .label{font:700 11px 'Space Mono',monospace; color:var(--sage); text-transform:uppercase; letter-spacing:.08em;}
+.closure-total .amount{margin-top:5px; color:var(--sage); font:700 29px 'Space Mono',monospace;}
+.closure-content{padding:0 20px;}
+.closure-customer{margin:0 0 14px; padding:14px; background:#fff; border:1.5px solid var(--line); border-radius:10px; box-shadow:var(--shadow);}
+.closure-customer-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding-bottom:9px; border-bottom:1px dashed var(--line);}
+.closure-customer-name{font-size:16px; font-weight:800;}
+.closure-customer-total{font:700 14px 'Space Mono',monospace; white-space:nowrap; color:var(--sage);}
+.closure-order{padding:10px 0 2px; border-bottom:1px solid var(--paper-dim);}
+.closure-order:last-child{border-bottom:0;}
+.closure-order-title{display:flex; justify-content:space-between; gap:8px; font-size:13px; font-weight:700;}
+.closure-order-items{margin-top:4px; color:var(--ink-soft); font-size:13px; line-height:1.5; white-space:pre-wrap;}
+.closure-empty{text-align:center; padding:35px 12px; color:var(--ink-soft); background:#fff; border:1.5px dashed var(--line); border-radius:10px;}
+.closure-actions{padding:12px 20px 28px;}
+.closure-actions .btn{width:100%;}
+@media(max-width:480px){.close-day-btn{width:calc(100% - 24px); margin:20px 12px 24px;}}
+
 </style>
 <meta name="theme-color" content="#46644F">
 </head>
@@ -881,6 +921,22 @@ h1{
 
   <div class="list" id="list">
     <div class="loading">Cargando tus pedidos…</div>
+  </div>
+  <button class="close-day-btn" id="openClosureBtn" type="button">Cierre</button>
+</div>
+
+<div class="closure-page" id="closurePage" aria-hidden="true">
+  <div class="closure-header">
+    <h2>Cierre del día</h2>
+    <div class="closure-date" id="closureDate"></div>
+  </div>
+  <div class="closure-total">
+    <div class="label">Total cancelado hoy</div>
+    <div class="amount" id="closureTotal">₡0</div>
+  </div>
+  <div class="closure-content" id="closureContent"></div>
+  <div class="closure-actions">
+    <button class="btn btn-primary" id="closeClosureBtn" type="button">Listo</button>
   </div>
 </div>
 
@@ -1164,6 +1220,72 @@ async function exportOrdersToCsv(){
 }
 
 document.getElementById('exportCsvBtn').addEventListener('click', exportOrdersToCsv);
+
+// ---------- Cierre diario:
+function localDateKey(value){
+  const d = value instanceof Date ? value : new Date(value);
+  if(Number.isNaN(d.getTime())) return '';
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function paymentDay(order){
+  // paidAt es la marca de tiempo real; se interpreta en la zona horaria local.
+  if(order.paidAt) return localDateKey(Number(order.paidAt));
+  return order.paidDate || '';
+}
+function closeClosurePage(){
+  const page=document.getElementById('closurePage');
+  page.classList.remove('show');
+  page.setAttribute('aria-hidden','true');
+  document.getElementById('fabAdd').style.display='';
+}
+async function openClosurePage(){
+  const page=document.getElementById('closurePage');
+  const content=document.getElementById('closureContent');
+  const today=localDateKey(new Date());
+  document.getElementById('closureDate').textContent=new Date().toLocaleDateString('es-CR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  content.innerHTML='<div class="loading">Preparando el cierre…</div>';
+  page.classList.add('show');
+  page.setAttribute('aria-hidden','false');
+  document.getElementById('fabAdd').style.display='none';
+  try{
+    // Include active and completed/archived orders; never include annulled orders,
+    // because those are deleted from both collections by the app.
+    const archiveSnap=await getDocs(archiveCol);
+    const activeIds=new Set(orders.map(o=>o.id));
+    const archived=archiveSnap.docs.map(d=>({id:d.id,...d.data()})).filter(o=>!activeIds.has(o.id));
+    const paidToday=[...orders,...archived].filter(o=>o.paid && paymentDay(o)===today);
+    const grandTotal=paidToday.reduce((sum,o)=>sum+orderTotal(o),0);
+    document.getElementById('closureTotal').textContent=fmtMoney(grandTotal);
+    if(!paidToday.length){
+      content.innerHTML='<div class="closure-empty">No hay pedidos cancelados hoy.</div>';
+      return;
+    }
+    const groups=new Map();
+    paidToday.forEach(o=>{
+      const name=String(o.customerName||'Sin nombre').trim()||'Sin nombre';
+      if(!groups.has(name)) groups.set(name,[]);
+      groups.get(name).push(o);
+    });
+    content.innerHTML=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'es')).map(([name,customerOrders])=>{
+      const customerTotal=customerOrders.reduce((sum,o)=>sum+orderTotal(o),0);
+      const orderHtml=customerOrders.sort((a,b)=>(Number(a.orderNumber)||0)-(Number(b.orderNumber)||0)).map(o=>{
+        const number=String(o.orderNumber||'').padStart(3,'0');
+        const lines=Array.isArray(o.items)&&o.items.length
+          ? o.items.map(it=>`${escapeHtml(itemDisplayName(it))} ×${Number(it.qty)||0} — ${fmtMoney((Number(it.qty)||0)*(Number(it.price)||0))}`).join('<br>')
+          : escapeHtml(o.details||'Sin detalle');
+        return `<div class="closure-order"><div class="closure-order-title"><span>Pedido № ${number}</span><span>${fmtMoney(orderTotal(o))}</span></div><div class="closure-order-items">${lines}</div></div>`;
+      }).join('');
+      return `<section class="closure-customer"><div class="closure-customer-head"><div class="closure-customer-name">${escapeHtml(name)}<div class="closure-date">${customerOrders.length} pedido${customerOrders.length===1?'':'s'}</div></div><div class="closure-customer-total">${fmtMoney(customerTotal)}</div></div>${orderHtml}</section>`;
+    }).join('');
+  }catch(err){
+    console.error('Error preparando el cierre diario',err);
+    content.innerHTML='<div class="closure-empty">No se pudo cargar el cierre. Revise su conexión e inténtelo de nuevo.</div>';
+  }
+}
+document.getElementById('openClosureBtn').addEventListener('click',openClosurePage);
+document.getElementById('closeClosureBtn').addEventListener('click',closeClosurePage);
+
 
 function fmtMoney(n){
   const num = Number(n) || 0;
